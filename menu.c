@@ -61,6 +61,7 @@
 #include "ui/uimedia.h"
 #include "utils.h"
 #include "z80/z80.h"
+#include "spectrum.h"
 
 static int menu_select_machine_roms( libspectrum_machine machine, size_t start,
 				     size_t n );
@@ -332,7 +333,9 @@ MENU_CALLBACK( menu_options_fullscreen )
 MENU_CALLBACK( menu_options_save )
 {
   ui_widget_finish();
+  spectrum_gamespeed_config_write( 1 );
   settings_write_config( &settings_current );
+  spectrum_gamespeed_config_write( 0 );
 }
 
 MENU_CALLBACK( menu_machine_profiler_start )

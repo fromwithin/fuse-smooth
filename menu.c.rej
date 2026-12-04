@@ -1,0 +1,12 @@
+--- menu.c	2026-12-02 18:14:52.063293061 +0000
++++ menu.c	2026-10-26 10:11:38.000000000 +0000
+@@ -332,9 +331,7 @@
+ MENU_CALLBACK( menu_options_save )
+ {
+   ui_widget_finish();
+-  spectrum_gamespeed_config_write( 1 );
+   settings_write_config( &settings_current );
+-  spectrum_gamespeed_config_write( 0 );
+ }
+ 
+ MENU_CALLBACK( menu_machine_profiler_start )

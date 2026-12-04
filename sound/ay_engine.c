@@ -306,7 +306,7 @@ ay_engine_render( libspectrum_dword endpoint )
 
     for( channel = 0; channel < AY_CHANNELS; channel++ )
       ay_emit_channel(
-        channel, sound_interval_time( f ),
+        channel, sound_interval_clock( f ),
         ay_channel_output( channel, envelope_level, tone_count ),
         &previous[channel] );
     ay_clock_noise( noise_count );

@@ -62,6 +62,7 @@ typedef enum widget_type {
   WIDGET_TYPE_QUERY_SAVE,	/* Query (save/don't save/cancel) */
   WIDGET_TYPE_DISKOPTIONS,	/* Disk options widget */
   WIDGET_TYPE_BINARY,		/* Binary load/save */
+  WIDGET_TYPE_GAMESPEED,	/* Game speed options */
 } widget_type;
 
 /* Activate a widget */
@@ -279,6 +280,11 @@ static inline int widget_do_diskoptions( void )
 static inline int widget_do_binary( void )
 {
   return widget_do( WIDGET_TYPE_BINARY, NULL );
+}
+
+static inline int widget_do_gamespeed( void )
+{
+  return widget_do( WIDGET_TYPE_GAMESPEED, NULL );
 }
 
 #endif				/* #ifndef FUSE_WIDGET_H */

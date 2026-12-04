@@ -1,0 +1,10 @@
+--- fuse.h	2026-12-02 18:14:23.923604545 +0000
++++ fuse.h	2026-09-14 01:36:09.000000000 +0100
+@@ -49,7 +49,4 @@
+ extern libspectrum_creator *fuse_creator; /* Creator information for file
+ 					     formats which support this */
+ 
+-/* Called after Options -> Game Speed is changed (in spectrum.c) */
+-void spectrum_gamespeed_dialog_done( void );
+-
+ #endif			/* #ifndef FUSE_FUSE_H */

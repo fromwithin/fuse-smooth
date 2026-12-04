@@ -686,6 +686,17 @@ widget_putpixel( int x, int y, int colour )
                       colour );
 }
 
+/* The Game Speed dialog: as the other options dialogs, then save the
+   settings for the current game */
+static int
+widget_gamespeed_finish( widget_finish_state finished )
+{
+  int error = widget_options_finish( finished );
+
+  if( finished == WIDGET_FINISHED_OK ) spectrum_gamespeed_dialog_done();
+  return error;
+}
+
 /* The widgets actually available. Make sure the order here matches the
    order defined in enum widget_type (widget.h) */
 
@@ -717,6 +728,7 @@ widget_t widget_data[] = {
   { widget_query_save_draw,widget_query_finish,	 widget_query_save_keyhandler },
   { widget_diskoptions_draw, widget_options_finish, widget_diskoptions_keyhandler  },
   { widget_binary_draw, widget_binary_finish, widget_binary_keyhandler  },
+  { widget_gamespeed_draw, widget_gamespeed_finish, widget_gamespeed_keyhandler },
 };
 
 #if !defined UI_SDL2

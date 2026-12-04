@@ -474,6 +474,12 @@ menu_options_general( int action )
 }
 
 void
+menu_options_gamespeed( int action )
+{
+  widget_do_gamespeed();
+}
+
+void
 menu_options_media( int action )
 {
   widget_do_media();

@@ -1,3 +1,29 @@
+Fuse-smooth
+============
+
+This is a fork of the Free Unix Spectrum Emulator that includes an additional
+option that attempts to lock a game to a specified frame-rate. It does this by 
+looking for indicators of where a game loop starts and if it finds one it will
+execute the emulation at full speed and then wait until the specified frame
+time has elapsed. This has the effect of eliminating slow down in most games,
+rendering them much more playable. In some case, the game can also be sped up
+beyond its original speed as the user desires by specifying a fast frame rate,
+but this is not always the case, depending on how the game is coded.
+
+Most games are designed with a target frame rate in mind, for example Out Run
+should be at 8 frames per second, Hard Drivin' should be at 5 frames per
+second, Knight Lore and Alien 8 work best at 12 or 15 frames per second. The
+"correct" setting for each game can be determined by trial and error.
+
+Fuse-smooth will remember the settings that the user has applied to each game
+by matching a hash of the game file. This means that a TAP and a TZX of the
+same game will be considered to be different games.
+
+You can specify --force-frame-rate <rate> on the command line or use the
+Options->Game Speed... menu in the emulator.
+
+Original Fuse README follows.
+
 The Free Unix Spectrum Emulator (Fuse) 1.10.1
 ============================================
 
@@ -16,7 +42,7 @@ What Fuse does have:
   Pentagon 128, "512" (Pentagon 128 with extra memory) and 1024 and
   Scorpion ZS 256 emulation.
 * Runs at true Speccy speed on any computer you're likely to try it on.
-* Support for loading from .tzx files, including accelerated loading.
+* Support for loading from .tzx files,
 * Sound (on systems supporting the Open Sound System, SDL2, OpenBSD/
   Solaris's /dev/audio, CoreAudio or PulseAudio).
 * Emulation of most of the common joysticks used on the Spectrum

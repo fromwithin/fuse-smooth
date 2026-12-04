@@ -73,6 +73,12 @@ Checkbox, Snap (j)oystick prompt, joy_prompt, INPUT_KEY_j
 Checkbox, (C)onfirm actions, confirm_actions, INPUT_KEY_c
 Checkbox, A(u)to-save settings, autosave_settings, INPUT_KEY_u
 
+gamespeed
+Game Speed Options
+Checkbox, (E)lastic frames (reduce slowdown), elastic_frames, INPUT_KEY_e
+Entry, (T)arget frame rate (0 = no target), game_rate, INPUT_KEY_t, 3, fps
+Posthook, spectrum_gamespeed_dialog_done
+
 media
 Media Options
 Checkbox, (A)uto-load media, auto_load, INPUT_KEY_a

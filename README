@@ -1,4 +1,4 @@
-Fuse-smooth
+# Fuse-smooth
 ============
 
 This is a fork of the Free Unix Spectrum Emulator that includes an additional
@@ -22,7 +22,18 @@ same game will be considered to be different games.
 You can specify --force-frame-rate <rate> on the command line or use the
 Options->Game Speed... menu in the emulator.
 
-Original Fuse README follows.
+Specifying any forced frame rate above zero will enable the feature.
+The Dynamic Frame Method option is enabled by default will cause Fuse Smooth
+to constantly evaluate the running game to determine the appropriate frame
+method. The frame method in games can change between, for example, the title
+screen and the running game, so enabling this option works best for most
+games.
+When the Dynamic Frame Method is disabled, once a frame method has been
+established Fuse Smooth will stick to it for the whole game. This is best for
+games that sometimes run with an extremely slow frame rate such as Driller or
+Total Eclipse.
+
+**Original Fuse README follows.**
 
 The Free Unix Spectrum Emulator (Fuse) 1.10.1
 ============================================
@@ -42,7 +53,7 @@ What Fuse does have:
   Pentagon 128, "512" (Pentagon 128 with extra memory) and 1024 and
   Scorpion ZS 256 emulation.
 * Runs at true Speccy speed on any computer you're likely to try it on.
-* Support for loading from .tzx files,
+* Support for loading from .tzx files, including accelerated loading.
 * Sound (on systems supporting the Open Sound System, SDL2, OpenBSD/
   Solaris's /dev/audio, CoreAudio or PulseAudio).
 * Emulation of most of the common joysticks used on the Spectrum

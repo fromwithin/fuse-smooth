@@ -75,8 +75,8 @@ Checkbox, A(u)to-save settings, autosave_settings, INPUT_KEY_u
 
 gamespeed
 Game Speed Options
-Checkbox, (E)lastic frames (reduce slowdown), elastic_frames, INPUT_KEY_e
-Entry, (T)arget frame rate (0 = no target), game_rate, INPUT_KEY_t, 3, fps
+Entry, (T)arget frame rate (0 = off), game_rate, INPUT_KEY_t, 3, fps
+Checkbox, (D)ynamic frame method, game_speed_dynamic, INPUT_KEY_d
 Posthook, spectrum_gamespeed_dialog_done
 
 media

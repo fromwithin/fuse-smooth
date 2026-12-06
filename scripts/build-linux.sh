@@ -43,7 +43,7 @@ fi
 LIBSPECTRUM_SRC=$(realpath "$1")
 FUSE_SRC=$(realpath "$2")
 OUT=$(realpath "${3:-$HOME}")
-PREFIX=$HOME/linux-static          # where the static libspectrum goes
+PREFIX=$HOME/dev/linux-static          # where the static libspectrum goes
 JOBS=$(nproc)
 
 # Make sure nothing from a Windows build session leaks in

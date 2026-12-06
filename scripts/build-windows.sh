@@ -9,10 +9,11 @@
 #   --ui win32   native Windows menus and dialogs, DirectSound (the default)
 #   --ui sdl     SDL 2 window with Fuse's own menus (F1), SDL sound; ships
 #                SDL2.dll next to fuse.exe
-#   --sdl-dir    for --ui sdl: the unpacked SDL 2 MinGW development package,
-#                SDL2-devel-<version>-mingw.tar.gz from
-#                https://github.com/libsdl-org/SDL/releases (the SDL2-<version>
-#                folder inside it)
+#   --sdl-dir    for --ui sdl: the unpacked SDL 2 MinGW development package
+#                (the SDL2-<version> folder inside it). SDL 2 releases are
+#                listed after the SDL 3 ones on SDL's releases page; tested
+#                with 2.32.10:
+#                https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-devel-2.32.10-mingw.tar.gz
 #
 # OUTPUT_DIR defaults to your home folder. It ends up with:
 #   fuse-smooth-VERSION-win64[-sdl]/       the folder to distribute
@@ -44,7 +45,7 @@ LIBSPECTRUM_SRC=$(realpath "$1")
 FUSE_SRC=$(realpath "$2")
 OUT=$(realpath "${3:-$HOME}")
 HOST=x86_64-w64-mingw32
-PREFIX=$HOME/win64                 # where the Windows libspectrum goes
+PREFIX=$HOME/dev/win64                 # where the Windows libspectrum goes
 JOBS=$(nproc)
 
 case "$UI" in

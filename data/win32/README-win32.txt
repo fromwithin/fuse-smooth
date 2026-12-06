@@ -1,9 +1,9 @@
-Fuse for Windows
+Fuse Smooth for Windows
 ================
 
-This is a binary distribution of Fuse (the Free Unix Spectrum Emulator) for
-Windows. For an introduction to Fuse, see README.txt. For more detailed
-documentation, read fuse.html.
+This is a binary distribution of Fuse Smooth (the Free Unix Spectrum
+Emulator with frame smoothing) for Windows. For an introduction to Fuse,
+see README.txt. For more detailed documentation, read fuse.html.
 
 Requirements
 ------------

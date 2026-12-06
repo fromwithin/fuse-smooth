@@ -213,3 +213,67 @@ Note: you need the installed `libspectrum-*.dll' and the `roms' and `lib'
 
   Before distributing a build, run the tests and verify startup on a clean
   Windows system, installer/ZIP contents, audio and tape loading.
+
+3) Fuse Smooth's Windows builds are 64-bit and static, cross-compiled on a
+Debian-based Linux system (Debian, Ubuntu, MX Linux, ...). The result is a
+fuse.exe that needs only the DLLs that come with Windows, with zlib support
+(for .zip games and compressed snapshots). Install the tools:
+
+sudo apt install mingw-w64 libz-mingw-w64-dev autoconf automake libtool \
+  pkg-config bison flex groff netpbm
+
+groff and netpbm are only for the HTML manual (fuse.html): Debian-based
+systems usually have groff-base, which can't produce HTML, and the manual's
+tables are drawn with netpbm.
+
+In every terminal used for the build, point pkg-config at the Windows
+libraries only, or configure will pick up the Linux ones:
+
+export PKG_CONFIG_LIBDIR=$HOME/win64/lib/pkgconfig:/usr/x86_64-w64-mingw32/lib/pkgconfig
+
+Build libspectrum (1.8.0) as a static library. If its directory has been
+configured for Linux, run `make distclean' there first:
+
+./configure --host=x86_64-w64-mingw32 --prefix=$HOME/win64 \
+            --with-fake-glib --without-libgcrypt --without-bzip2 \
+            --disable-shared
+make
+make install
+
+Then, from the Fuse Smooth source directory (`make distclean' first if it
+has been configured for Linux; `./autogen.sh' first in a fresh git clone):
+
+./configure --host=x86_64-w64-mingw32 --prefix=$HOME/win64 --with-win32 \
+            CPPFLAGS=-DLIBSPECTRUM_EXPORTS
+make LDFLAGS=-all-static
+make install-win32-strip DESTDIR=$HOME/Fuse-Smooth-win64 LDFLAGS=-all-static
+
+The last step makes the folder to distribute: fuse.exe, the roms and lib
+folders it needs alongside it, the manual and the text files. Zip the whole
+folder; the empty 3rd-party folder in it can be deleted.
+
+Why the two unusual settings:
+
+- CPPFLAGS=-DLIBSPECTRUM_EXPORTS: on Windows, libspectrum.h always declares
+  its functions as imported from a DLL, with no setting for a static
+  library. Without this, linking fails with `undefined reference to
+  __imp_...' errors.
+- LDFLAGS=-all-static on the make lines: libtool drops a plain -static, which
+  leaves zlib and winpthreads as DLLs. It can't be given to configure, whose
+  test compiles reject it.
+
+These messages are harmless:
+
+- `libtool: error: Could not determine the host path ...' while building:
+  libtool can't make its wrapper script work when cross-compiling, and the
+  wrapper isn't used.
+- `cp: cannot stat ./.libs/fuse.exe' while installing: the next command
+  copies fuse.exe from where a static build leaves it.
+- troff's `cannot adjust line' and `can't break line' warnings while making
+  fuse.html: places where a line couldn't be spaced perfectly.
+
+To go back to a Linux build afterwards, run `make distclean', then configure
+and make as usual (with PKG_CONFIG_LIBDIR unset).
+
+Fuse Smooth on Windows keeps its settings in fuse.cfg, and its per-game game
+speed settings in fuse-gamespeed.cfg, in the user's profile folder.

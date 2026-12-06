@@ -19,7 +19,7 @@ dnl
 dnl E-mail: philip-fuse@shadowmagic.org.uk
 
 dnl Package version
-m4_define([fuse_version], [1.10.1-smooth-1])
+m4_define([fuse_version], [1.10.1-smooth.1])
 
 dnl Product full version
 m4_define([fuse_major_version], [1])

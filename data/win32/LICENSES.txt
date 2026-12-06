@@ -13,9 +13,11 @@ Comment:
   Files are assumed to be under the same license terms as the application
   as a whole unless otherwise explicitly stated in the file.
   .
-  This program is built using MinGW-w64 together with additional runtime
-  libraries from the MSYS2 MINGW32 build environment. Third-party notices are
-  stored in the 3rd-party directory.
+  Fuse Smooth's Windows build is cross-compiled with MinGW-w64 and linked
+  statically: libspectrum, zlib, winpthreads and the GCC runtime are built
+  into fuse.exe rather than supplied as DLLs, and their entries below apply
+  to that code. The other entries apply only to builds that include those
+  libraries.
 
 Files: libspectrum-*.dll
 Copyright: 1999-2026 Philip Kendall and others

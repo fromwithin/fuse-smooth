@@ -26,7 +26,7 @@
 .\" E-mail: philip-fuse@shadowmagic.org.uk
 .\"
 .\"
-.TH fuse 1 "31th October, 2026" "1.10.1" "Emulators"
+.TH fuse 1 "6th December, 2026" "1.10.1-smooth.1" "Emulators"
 .\"
 .\"------------------------------------------------------------------
 .\"
@@ -48,6 +48,12 @@ fuse \(em Sinclair ZX Spectrum emulator
 Fuse is a Sinclair ZX\ Spectrum emulator. It supports several models
 (including the 128), with quite faithful emulation of the display and
 sound.
+.PP
+This is Fuse Smooth, a version of Fuse 1.10.1 that can hold games to a
+steady frame rate, removing the slowdown many Spectrum games suffer when
+there's a lot happening on the screen. See the
+.B "GAME SPEED"
+section.
 .PP
 The emulator can load any of the formats supported by
 .IR libspectrum (3)
@@ -631,6 +637,20 @@ are `320' (which corresponds to a 320\(mu240\(mu256 mode), the default and
 `640' (a 640\(mu480\(mu256 mode).
 .RE
 .PP
+.B \-\-force\-frame\-rate
+.I fps
+.RS
+Hold games to
+.I fps
+updates a second, removing slowdown when there's a lot happening on the
+screen; see the
+.B "GAME SPEED"
+section. 0, the default, turns game speed off. The same as the Game
+Speed Options dialog's
+.I "Target frame rate"
+option.
+.RE
+.PP
 .B \-\-fuller
 .RS
 Emulate a Fuller Box interface. Same as the Sound Peripherals Options dialog's
@@ -645,6 +665,18 @@ This option is effective under the GTK and SDL2 UIs.
 .PP
 Under SDL2, Fuse uses desktop fullscreen: the current desktop display mode is
 kept and Fuse scales the emulated display to fit it.
+.RE
+.PP
+.B \-\-game\-speed\-dynamic
+.RS
+Specify whether game speed keeps checking how a game runs, and changes
+the way it paces the game when that changes; see the
+.B "GAME SPEED"
+section. (Enabled by default, but you can use
+.RB ` \-\-no\-game\-speed\-dynamic '
+to disable). The same as the Game Speed Options dialog's
+.I "Dynamic frame method"
+option.
 .RE
 .PP
 .B \-g
@@ -2608,6 +2640,37 @@ to the configuration file.
 .RE
 .RE
 .PP
+.I "Options, Game Speed..."
+.RS
+Display the Game Speed Options dialog, letting you hold games to a
+steady frame rate; see the
+.B "GAME SPEED"
+section for how this works. (With the widget UI, the keys shown in
+brackets toggle the options,
+.I Enter
+confirms any changes, and
+.I Esc
+aborts). While a game is loaded, any changes are remembered for that
+game and used whenever it's loaded again; otherwise they become the
+normal settings for the currently-running Fuse.
+.PP
+.I "Target frame rate"
+.RS
+The number of updates a second to hold games to, or 0 for game speed
+off (the original speed). Set it to the speed the game runs at when
+the screen is quiet: often 25 or 50, but as low as 4 or 5 for some 3D
+games.
+.RE
+.PP
+.I "Dynamic frame method"
+.RS
+If this option is selected (the default), game speed keeps checking
+how the game runs. If it isn't, the way of pacing the game is fixed a
+few seconds after the game starts and never held back; try this for a
+game that still slows down in places.
+.RE
+.RE
+.PP
 .I "Options, Media..."
 .RS
 Display the Media Options dialog, letting you configure Fuse's tape
@@ -4508,6 +4571,80 @@ triples and quadruples the size of the displayed screen respectively.
 .\"
 .\"------------------------------------------------------------------
 .\"
+.SH "GAME SPEED"
+Many Spectrum games slow down when there's a lot happening on the
+screen: an update that takes longer than usual makes the game miss its
+next chance to show a new frame, so it drops to half speed or less.
+Others run at whatever speed the amount of drawing allows, so they
+speed up and slow down from one scene to the next. Fuse Smooth's game
+speed holds a game to a steady number of updates a second instead.
+.PP
+Set the
+.I "Target frame rate"
+in the
+.I "Options, Game Speed..."
+dialog (or with
+.BR \-\-force\-frame\-rate )
+to the speed the game runs at when the screen is quiet. Fuse Smooth then
+works out how the game paces itself, and keeps it at that rate by one of
+two methods:
+.PP
+.I "Elastic frames"
+.RS
+For games that wait for the Spectrum's 50\ Hz interrupt between
+updates. When an update is still running at the end of a frame, the
+frame is lengthened until it has finished, so the game doesn't miss the
+next interrupt. Real time is still kept once a frame, so the extra work
+is done in time the game would otherwise have lost.
+.RE
+.PP
+.I "The governor"
+.RS
+For games that don't wait, but run their main loop as fast as they
+can. The governor measures how much work each of the game's updates
+takes and gives the Spectrum more (or less) time each frame to suit, so
+that the updates come at the target rate.
+.RE
+.PP
+Sound follows the game's speed. Game speed steps aside while a tape is
+playing, during RZX playback, and in the debugger. It is
+unrelated to the
+.I "Frame rate"
+option of the General Options dialog, which only controls how often the
+display is redrawn.
+.PP
+With
+.I "Dynamic frame method"
+on (the default), Fuse Smooth keeps checking how the game runs, and
+changes the way it paces the game if that changes. It also holds the
+speed-up back while the game seems to be doing something other than its
+usual updates: a long pause, a tune, or an update much longer than
+usual. With it off, the way of pacing the game is fixed once it has
+first been worked out, a few seconds after the game starts, and the
+speed-up is never held back. That suits games that the checks misjudge,
+such as a 3D game that is slow to draw some rooms.
+.PP
+Game speed settings are remembered for each game, in the file
+.I "fuse\-gamespeed.cfg"
+(see
+.BR FILES ).
+Games are recognised by their contents, so renaming or moving a file
+doesn't matter. Loading a game that has its own settings applies them;
+loading one that doesn't (or resetting a game that came from a snapshot)
+goes back to the normal settings. Changing the settings while a game is
+loaded saves them for that game, and saving a snapshot with game speed
+on remembers the snapshot as well.
+.PP
+To help with reports of games that game speed doesn't handle well, Fuse
+Smooth can write logs of what it's doing: set the environment variable
+.B FUSE_LOOP_TRACE
+to a file name to log how it finds the game's main loop and paces it,
+once a second, or
+.B FUSE_ELASTIC_TRACE
+for a much larger log of how every frame ends.
+.\"
+.\"------------------------------------------------------------------
+.\"
 .SH "THE EMULATED SPECTRUM"
 The emulated Spectrum is, by default, an unmodified 48K\ Spectrum with
 a tape player and ZX\ Printer attached. Oh, and apparently some magical
@@ -5948,6 +6085,22 @@ as it was the default location until Fuse 1.7.0.
 .I "%USERPROFILE%\\\\fuse.cfg"
 .RS
 On Windows system this is the per-user configuration file of Fuse.
+.RE
+.PP
+.I "fuse\-gamespeed.cfg"
+.RS
+Fuse Smooth's game speed settings for particular games, kept next to
+the configuration file (in
+.I "$XDG_CONFIG_HOME/fuse\-emulator"
+or
+.I "~/.config/fuse\-emulator"
+on Unix systems, and
+.I "%USERPROFILE%"
+on Windows). It's a text file with one line per game, holding a
+fingerprint of the game's file, the target frame rate (followed by `s'
+if
+.I "Dynamic frame method"
+is off for that game) and the file's name.
 .RE
 .\"
 .\"------------------------------------------------------------------

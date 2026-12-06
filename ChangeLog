@@ -1,3 +1,56 @@
+2026-12-06  Mike Clarke  <mike@fromwithin.com>
+
+        * Fuse Smooth 1.10.1-smooth.1 released: Fuse 1.10.1 with game speed
+          control.
+
+        * New features:
+          * Game speed: hold games to a steady target frame rate (4 fps and
+            up), removing the slowdown many games suffer when there's a lot
+            happening on the screen. Each game is paced automatically by
+            whichever method suits it: elastic frames, for games that wait
+            for the interrupt (a frame whose update runs past its end is
+            lengthened until the update finishes, so the game doesn't miss
+            the next interrupt), or the governor, for games that run their
+            main loop flat out (more or less CPU time a frame, to bring the
+            updates to the target rate). Not used while a tape is playing,
+            during RZX playback or in the debugger.
+          * Dynamic frame method option: with it off, the way a game is
+            paced is fixed once it has been worked out and the speed-up is
+            never held back, for games that the automatic checks misjudge
+            (such as a 3D game that is slow to draw some rooms).
+          * Game speed settings are remembered for each game, in
+            fuse-gamespeed.cfg next to the configuration file. Games are
+            recognised by a fingerprint of their file, so renaming or moving
+            it doesn't matter.
+          * New Options, Game Speed... dialog, and --force-frame-rate and
+            --[no-]game-speed-dynamic command line options.
+          * FUSE_LOOP_TRACE and FUSE_ELASTIC_TRACE environment variables
+            write logs of what game speed is doing, for bug reports.
+
+        * Emulation core changes:
+          * Watch the game's backward jumps, keyboard reads, memory writes
+            and beeper use, to find its main loop and measure how it paces
+            itself.
+          * Lengthened and shortened frames: the timer, ULA contention and
+            sound (beeper and AY) follow them, so the game's sound keeps to
+            its speed.
+
+        * Documentation:
+          * Manual: a GAME SPEED section, and the new options, dialog and
+            per-game file.
+          * Windows: README-win32.txt and LICENSES.txt describe Fuse Smooth's
+            static 64-bit build, and INSTALL describes cross-compiling it on
+            Linux.
+
+        * Fixes from Fuse after 1.10.1:
+          * Deliver audio a whole frame at a time to sound drivers that
+            don't support smaller batches, which stops the DirectSound driver
+            crackling (upstream commit 6302a4e6) (thanks, Guesser) (Fredrick
+            Meunier).
+          * Win32 sound: play from the driver's own buffer, and handle a
+            sound device that can't be opened (upstream commit 780c8f77)
+            (Fredrick Meunier).
+
 2026-10-31  Fredrick Meunier  <fredm@spamcop.net>
 
         * Fuse 1.10.1 released.

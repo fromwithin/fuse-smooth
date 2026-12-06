@@ -249,8 +249,28 @@ make LDFLAGS=-all-static
 make install-win32-strip DESTDIR=$HOME/Fuse-Smooth-win64 LDFLAGS=-all-static
 
 The last step makes the folder to distribute: fuse.exe, the roms and lib
-folders it needs alongside it, the manual and the text files. Zip the whole
-folder; the empty 3rd-party folder in it can be deleted.
+folders it needs alongside it, the manual and the text files.
+
+Then put the licence notices of the libraries built into fuse.exe in its
+3rd-party folder (LICENSES.txt refers to them there; winpthreads' MIT
+licence requires its notice to go with the program). Debian packages carry
+them in /usr/share/doc. Adjust the libspectrum path to where its source is:
+
+d=$HOME/Fuse-Smooth-win64/3rd-party
+cp ../libspectrum-1.8.0/COPYING $d/libspectrum-COPYING.txt
+cp /usr/share/doc/libz-mingw-w64-dev/copyright $d/zlib-copyright.txt
+cp /usr/share/doc/mingw-w64-x86-64-dev/copyright $d/mingw-w64-copyright.txt
+cp /usr/share/doc/gcc-mingw-w64-base/copyright $d/gcc-copyright.txt
+
+The mingw-w64 notices cover winpthreads and the start-up code in every
+MinGW-w64 program; the gcc ones cover the GCC runtime. Then zip the whole
+folder.
+
+The licences of Fuse Smooth and libspectrum (GPL version 2 or later)
+require that the source code is available to anyone you give the program
+to. Making the source available from the same place as the program meets
+this: for a GitHub release, attach the Fuse Smooth source (`make dist'
+makes the tarball) and the libspectrum source tarball alongside the zip.
 
 Why the two unusual settings:
 

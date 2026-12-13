@@ -17,6 +17,8 @@ jobs:
       key: fuse-app
       libspectrum_ref: master
       use_fake_glib: true
+      # As in Fuse Smooth's release builds, which don't use bzip2
+      use_bzip2: false
 
   libspectrum-gtk:
     name: "Libspectrum lib for GTK (Linux)"
@@ -25,6 +27,8 @@ jobs:
       key: fuse-app-gtk
       libspectrum_ref: master
       use_fake_glib: false
+      # As in Fuse Smooth's release builds, which don't use bzip2
+      use_bzip2: false
 
   # Default build without any configure params (xlib)
   default-ui:

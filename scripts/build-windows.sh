@@ -73,7 +73,11 @@ case "$UI" in
   *) echo "ERROR: --ui must be win32 or sdl" >&2; exit 1 ;;
 esac
 
-# Find only the Windows libraries, never the Linux ones
+# Find only the Windows libraries, never the Linux ones. PKG_CONFIG_PATH is
+# searched even before PKG_CONFIG_LIBDIR, so one left set for the Linux
+# build would find the Linux libspectrum (whose zlib and glib-2.0 can't be
+# found here)
+unset PKG_CONFIG_PATH
 export PKG_CONFIG_LIBDIR=$PREFIX/lib/pkgconfig:/usr/$HOST/lib/pkgconfig
 
 # Undo any earlier configuration (Linux or Windows) of a source folder

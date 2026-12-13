@@ -181,7 +181,7 @@ jobs:
       - name: Build
         run: |
           export PATH="/opt/fuse/bin:$PATH"
-          make -j2
+          make -j$(nproc)
 
       - name: Stage runtime DLLs and third-party notices
         id: stage

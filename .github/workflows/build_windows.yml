@@ -1,8 +1,33 @@
 name: Fuse App For Windows
 run-name: Build Fuse App for Windows / ${{ github.actor }} /
 
-# Executed upon each commit pushed, merge commit in PR
-on: [pull_request]
+# Executed upon each commit pushed, merge commit in PR. A PR that only
+# changes files these builds don't use (the release scripts, docs, the
+# Linux-only UIs and Linux/other-platform workflows) skips this workflow.
+on:
+  pull_request:
+    paths-ignore:
+      - 'scripts/**'
+      - 'tools/**'
+      - 'hacking/**'
+      - '**.md'
+      - 'AUTHORS'
+      - 'INSTALL'
+      - 'PORTING'
+      - 'THANKS'
+      - 'update-release.py'
+      - 'data/linux/**'
+      - 'ui/gtk/**'
+      - 'ui/xlib/**'
+      - 'ui/fb/**'
+      - '.github/workflows/build_linux*.yml'
+      - '.github/workflows/build_libspectrum_linux_sub.yml'
+      - '.github/workflows/build_libspectrum_macos_sub.yml'
+      - '.github/workflows/build_macos*.yml'
+      - '.github/workflows/build_wii*.yml'
+      - '.github/workflows/build_emscripten_pages.yml'
+      - '.github/workflows/test_release*.yml'
+      - '.github/workflows/windows_release.yml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -18,24 +43,12 @@ jobs:
       libspectrum_ref: master
 
 ########################################
-### SUPPORTED Windows configurations ###
+### Windows configurations ###
+# The Win32 and SDL builds are the ones released. Upstream's libxml2,
+# win32sound and null sound variants were dropped to keep CI short.
 ########################################
 
-  # Win32 / 1
-  win32-ui-default:
-    name: "Fuse Win32 UI + libxml2 (Windows)"
-    needs: [libspectrum]
-    uses: ./.github/workflows/build_windows_sub.yml
-    with:
-      key: "win32-ui-default"
-      dependencies: "mingw-w64-ucrt-x86_64-libxml2"
-      configure_params: "--with-win32"
-      verify_ui: "win32"
-      verify_libxml2: "yes"
-      verify_audio: "directsound"
-      run_check: true
-
-  # Win32 / 2
+  # Win32 (as released: no libxml2)
   win32-ui-no-libxml2:
     name: "Fuse Win32 UI w/o libxml2 (Windows)"
     needs: [libspectrum]
@@ -47,34 +60,6 @@ jobs:
       verify_ui: "win32"
       verify_libxml2: "no"
       verify_audio: "directsound"
-      run_check: true
-
-  # Win32 / 3
-  win32-ui-win32-sound:
-    name: "Fuse Win32 UI + win32sound (Windows)"
-    needs: [libspectrum]
-    uses: ./.github/workflows/build_windows_sub.yml
-    with:
-      key: "win32-ui-win32-sound"
-      dependencies: ""
-      configure_params: "--with-win32 --with-audio-driver=win32sound"
-      verify_ui: "win32"
-      verify_libxml2: "no"
-      verify_audio: "win32sound"
-      run_check: true
-
-  # Win32 / 4
-  win32-ui-null-sound:
-    name: "Fuse Win32 UI + null sound (Windows)"
-    needs: [libspectrum]
-    uses: ./.github/workflows/build_windows_sub.yml
-    with:
-      key: "win32-ui-null-sound"
-      dependencies: ""
-      configure_params: "--with-win32 --with-audio-driver=null"
-      verify_ui: "win32"
-      verify_libxml2: "no"
-      verify_audio: "null"
       run_check: true
 
   # SDL 2 UI + Sound

@@ -1,8 +1,33 @@
 name: Fuse App For Linux
 run-name: Build Fuse App for Linux / ${{ github.actor }} /
 
-# Executed upon each commit pushed, merge commit in PR
-on: [pull_request]
+# Executed upon each commit pushed, merge commit in PR. A PR that only
+# changes files these builds don't use (the release scripts, docs, the
+# Windows UI and Windows/other-platform workflows) skips this workflow.
+on:
+  pull_request:
+    paths-ignore:
+      - 'scripts/**'
+      - 'tools/**'
+      - 'hacking/**'
+      - '**.md'
+      - 'AUTHORS'
+      - 'ChangeLog'
+      - 'INSTALL'
+      - 'PORTING'
+      - 'README'
+      - 'THANKS'
+      - 'update-release.py'
+      - 'data/win32/**'
+      - 'ui/win32/**'
+      - '.github/workflows/build_windows*.yml'
+      - '.github/workflows/build_libspectrum_windows_sub.yml'
+      - '.github/workflows/build_libspectrum_macos_sub.yml'
+      - '.github/workflows/build_macos*.yml'
+      - '.github/workflows/build_wii*.yml'
+      - '.github/workflows/build_emscripten_pages.yml'
+      - '.github/workflows/test_release*.yml'
+      - '.github/workflows/windows_release.yml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -30,19 +55,11 @@ jobs:
       # As in Fuse Smooth's release builds, which don't use bzip2
       use_bzip2: false
 
-  # Default build without any configure params (xlib)
-  default-ui:
-    name: "Fuse Default UI (Linux)"
-    needs: [libspectrum]
-    uses: ./.github/workflows/build_linux_sub.yml
-    with:
-      name: Default
-      dependencies: "libgcrypt-dev xorg-dev"
-      configure_params: ""
-      verify_ui: "xlib"
-
 #########################################
-### SUPPORTED Linux UI configurations ###
+### Linux UI configurations ###
+# The GTK and SDL builds are the ones released; the null UI runs the
+# automation tests. Upstream's X-lib, framebuffer and default (X-lib)
+# builds were dropped to keep CI short.
 #########################################
 
   # NULL UI
@@ -88,29 +105,3 @@ jobs:
       verify_audio: "sdl"
       verify_other: "Using SDL: 2"
       run_check: true
-
-##########################################
-### DEPRECATED Linux UI configurations ###
-##########################################
-
-  # FB UI (deprecated)
-  fb-ui:
-    name: "Fuse FB UI (Linux) (deprecated)"
-    needs: [libspectrum]
-    uses: ./.github/workflows/build_linux_sub.yml
-    with:
-      name: "FB UI (deprecated)"
-      dependencies: "libgpm-dev libgcrypt-dev libpng-dev"
-      configure_params: "--with-fb"
-      verify_ui: "fb"
-
-  # XLIB UI (deprecated)
-  xlib-ui:
-    name: "Fuse X-lib UI (Linux) (deprecated)"
-    needs: [libspectrum]
-    uses: ./.github/workflows/build_linux_sub.yml
-    with:
-      name: X-lib UI (deprecated)
-      dependencies: "libgcrypt-dev xorg-dev"
-      configure_params: "--with-x"
-      verify_ui: "xlib"

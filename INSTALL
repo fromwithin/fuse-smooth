@@ -231,7 +231,7 @@ libraries only, or configure will pick up the Linux ones:
 
 export PKG_CONFIG_LIBDIR=$HOME/win64/lib/pkgconfig:/usr/x86_64-w64-mingw32/lib/pkgconfig
 
-Build libspectrum (1.8.0) as a static library. If its directory has been
+Build libspectrum (1.9.0) as a static library. If its directory has been
 configured for Linux, run `make distclean' there first:
 
 ./configure --host=x86_64-w64-mingw32 --prefix=$HOME/win64 \
@@ -257,7 +257,7 @@ licence requires its notice to go with the program). Debian packages carry
 them in /usr/share/doc. Adjust the libspectrum path to where its source is:
 
 d=$HOME/Fuse-Smooth-win64/3rd-party
-cp ../libspectrum-1.8.0/COPYING $d/libspectrum-COPYING.txt
+cp ../libspectrum-1.9.0/COPYING $d/libspectrum-COPYING.txt
 cp /usr/share/doc/libz-mingw-w64-dev/copyright $d/zlib-copyright.txt
 cp /usr/share/doc/mingw-w64-x86-64-dev/copyright $d/mingw-w64-copyright.txt
 cp /usr/share/doc/gcc-mingw-w64-base/copyright $d/gcc-copyright.txt

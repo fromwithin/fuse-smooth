@@ -17,6 +17,8 @@ jobs:
       key: fuse-app
       libspectrum_ref: master
       use_fake_glib: true
+      # As in Fuse Smooth's release builds, which don't use bzip2
+      use_bzip2: false
 
   libspectrum-gtk:
     name: "Libspectrum lib for GTK (Linux)"
@@ -25,6 +27,8 @@ jobs:
       key: fuse-app-gtk
       libspectrum_ref: master
       use_fake_glib: false
+      # As in Fuse Smooth's release builds, which don't use bzip2
+      use_bzip2: false
 
   # Default build without any configure params (xlib)
   default-ui:
@@ -49,8 +53,12 @@ jobs:
     with:
       name: "NULL UI"
       dependencies: "libgcrypt-dev libpng-dev"
-      configure_params: "--with-null-ui --enable-automation"
+      # Null sound: the runners have no OSS device (/dev/dsp), and the
+      # startup unwind test needs a sound backend that opens. Unchanged
+      # Fuse 1.10.2 fails that test with OSS here too.
+      configure_params: "--with-null-ui --enable-automation --with-audio-driver=null"
       verify_ui: "null"
+      verify_audio: "null"
       run_check: true
 
   # GTK 3 UI

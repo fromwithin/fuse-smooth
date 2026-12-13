@@ -109,14 +109,18 @@ jobs:
         run: |
           .github/scripts/in_config.sh "${{ inputs.verify_other }}"
 
+      - name: Build archive directly before generated headers exist
+        run: make -j$(sysctl -n hw.ncpu) libfuse.la
+
       - name: (9) Make
-        run: make
+        run: make -j$(sysctl -n hw.ncpu)
 
       - name: (10) Install
         run: sudo make install
 
       - name: (11) Run unit tests
         if: ${{ inputs.run_check }}
+        # Includes the shared archive/direct-source host integration fixtures.
         run: make check
 
       - name: Optimized Core Audio callback tests

@@ -1,43 +1,5 @@
 # Fuse-smooth
-============
-
-This is a fork of the Free Unix Spectrum Emulator that includes an additional
-option that attempts to lock a game to a specified frame-rate. It does this by 
-looking for indicators of where a game loop starts and if it finds one it will
-execute the emulation at full speed and then wait until the specified frame
-time has elapsed. This has the effect of eliminating slow down in most games,
-rendering them much more playable. In some case, the game can also be sped up
-beyond its original speed as the user desires by specifying a fast frame rate,
-but this is not always the case, depending on how the game is coded.
-
-Most games are designed with a target frame rate in mind, for example Out Run
-should be at 8 frames per second, Hard Drivin' should be at 5 frames per
-second, Knight Lore and Alien 8 work best at 12 or 15 frames per second. The
-"correct" setting for each game can be determined by trial and error.
-
-Fuse-smooth will remember the settings that the user has applied to each game
-by matching a hash of the game file. This means that a TAP and a TZX of the
-same game will be considered to be different games.
-
-You can specify --force-frame-rate <rate> on the command line or use the
-Options->Game Speed... menu in the emulator.
-
-Specifying any forced frame rate above zero will enable the feature.
-The Dynamic Frame Method option is enabled by default will cause Fuse Smooth
-to constantly evaluate the running game to determine the appropriate frame
-method. The frame method in games can change between, for example, the title
-screen and the running game, so enabling this option works best for most
-games.
-When the Dynamic Frame Method is disabled, once a frame method has been
-established Fuse Smooth will stick to it for the whole game. This is best for
-games that sometimes run with an extremely slow frame rate such as Driller or
-Total Eclipse.
-
-**Original Fuse README follows.**
-
-The Free Unix Spectrum Emulator (Fuse) 1.10.1
-============================================
-
+=====
 Fuse (the Free Unix Spectrum Emulator) was originally, and somewhat
 unsurprisingly, an emulator of the ZX Spectrum (a popular 1980s home
 computer, especially in the UK) for Unix. However, it has now also
@@ -88,8 +50,8 @@ Unix, Linux, BSD, etc.
 
 Required:
 
-* X, SDL2 or framebuffer support. If you have GTK, you'll get
-  a (much) nicer user interface under X.
+* For graphical builds, X, SDL2 or framebuffer support. If you have GTK,
+  you'll get a (much) nicer user interface under X.
 * libspectrum: this is available from
   https://fuse-emulator.sourceforge.net/libspectrum.php
 
@@ -98,6 +60,7 @@ Optional:
 * Other libraries will give you some extended functionality:
   * libgcrypt: the ability to digitally sign input recordings (note that
     Fuse requires version 1.1.42 or later).
+  * Lua 5.4 or 5.5: the optional headless Lua automation host (see below)
   * libpng: the ability to save screenshots
   * libxml2: the ability to load and save Fuse's current configuration
   * zlib: support for compressed RZX files
@@ -122,6 +85,30 @@ Building Fuse
 -------------
 
 See the file `INSTALL' for more detailed information.
+
+Runtime assertions are disabled by default (`NDEBUG') so normal builds do not
+pay their execution cost. For development, configure with `--enable-assertions'
+to enable these checks. Changing this option rebuilds the emulator objects.
+Assertion-based unit tests keep their checks enabled in either configuration;
+compile-time static assertions are unaffected.
+
+Headless Lua automation
+-----------------------
+
+Configure with `--with-lua' and run `make' to build `fuse-lua', an optional
+headless host for scripted execution, input, inspection and media operations,
+with JSON results and optional PNG screenshots and synthesized WAV audio.
+This selects headless display, audio and timing services automatically;
+normal builds do not require Lua.
+
+For example, from the source directory:
+
+  mkdir -p /tmp/fuse-evidence
+  ./fuse-lua --script examples/lua/boot.lua --output /tmp/fuse-evidence -- "$PWD/roms"
+
+Use `--script -' to read a script from piped or redirected stdin.
+Without `--script', `fuse-lua' also accepts existing `--automation-*' invocations.
+See `hacking/lua-host.md' for the API, execution limits and script permissions.
 
 Closing comments
 ----------------
@@ -152,4 +139,4 @@ Usenet newsgroup `comp.sys.sinclair' or the World of Spectrum forums
 <http://www.worldofspectrum.org/forums/>.
 
 Philip Kendall <philip-fuse@shadowmagic.org.uk>
-31th October, 2026
+27th November, 2026

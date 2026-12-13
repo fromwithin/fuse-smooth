@@ -33,11 +33,16 @@
 #include "debugger/debugger.h"
 #include "display.h"
 #include "event.h"
+#include "fuse.h"
+#include "fuse-engine.h"
 #include "keyboard.h"
+#include "input.h"
+#include "keyboard_refresh.h"
 #include "infrastructure/startup_manager.h"
 #include "loader.h"
 #include "machine.h"
 #include "memory_pages.h"
+#include "machines/specplus3.h"
 #include "module.h"
 #include "peripherals/printer.h"
 #include "peripherals/ula.h"
@@ -66,8 +71,9 @@ libspectrum_dword tstates;
 static int contention_pattern_65432100[] = { 5, 4, 3, 2, 1, 0, 0, 6 };
 static int contention_pattern_76543210[] = { 5, 4, 3, 2, 1, 0, 7, 6 };
 
-/* Event */
+/* Event and private host-turn completion flag. */
 int spectrum_frame_event;
+int spectrum_frame_dispatch_complete;
 
 /* Debugger variable prefix */
 static const char * const debugger_type_string = "spectrum";
@@ -85,6 +91,7 @@ static void
 spectrum_reset( int hard_reset )
 {
   frames_since_reset = 0;
+  keyboard_refresh_invalidate();
   game_speed_reset();
   gamespeed_machine_reset();
 }
@@ -2007,11 +2014,13 @@ spectrum_frame_event_fn( libspectrum_dword last_tstates, int type,
   spectrum_frame();
   z80_interrupt();
   rzx_frame_interrupt_complete();
-  ui_joystick_poll();
+  input_dispatch_deferred();
+  if( fuse_engine_pumps_frame_ui() ) ui_joystick_poll();
   timer_estimate_speed();
   debugger_add_time_events();
-  ui_event();
+  if( fuse_engine_pumps_frame_ui() ) ui_event();
   ui_error_frame();
+  spectrum_frame_dispatch_complete = 1;
 }
 
 libspectrum_dword
@@ -2083,6 +2092,8 @@ spectrum_frame( void )
   tape_record_frame( frame_length );
   event_frame( frame_length );
   debugger_breakpoint_reduce_tstates( frame_length );
+  specplus3_bus_frame( frame_length, tstates );
+  fuse_budget_rebase( tstates, tstates - frame_length );
   tstates -= frame_length;
   if( z80.interrupts_enabled_at >= 0 )
     z80.interrupts_enabled_at -= frame_length;

@@ -1,8 +1,10 @@
 name: Fuse App For MacOS
 run-name: Build Fuse App for MacOS / ${{ github.actor }} /
 
-# Executed upon each commit pushed, merge commit in PR
-on: [pull_request]
+# Fuse Smooth doesn't release a macOS build, so this only runs when
+# started by hand (Actions tab, Run workflow). Upstream Fuse runs it on
+# every pull request: on: [pull_request]
+on: [workflow_dispatch]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

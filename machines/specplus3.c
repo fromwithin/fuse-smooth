@@ -69,6 +69,8 @@ static long bus_synced_through;
 static long bus_next_fetch;
 static long bus_first_fetch, bus_frame_length, bus_line_length;
 static int bus_screen_page;
+/* Ending a frame lengthened by game speed */
+static int bus_ending_stretched_frame;
 
 static void
 specplus3_bus_sync( long time )
@@ -82,12 +84,12 @@ specplus3_bus_sync( long time )
     bus_synced_through = time;
     return;
   }
-  if( time >= bus_frame_length ) {
-    /* Past the normal end of the frame, only reached when game speed's
-       elastic frames stretch it: the beam is off the screen, so the last
-       fetch was the last one of the display. The next is in the next frame,
-       which starts at a time not yet known, so look again at the next
-       read */
+  if( time >= bus_frame_length &&
+      ( spectrum_frame_stretching() || bus_ending_stretched_frame ) ) {
+    /* Past the normal end of a frame that game speed has lengthened: the
+       beam is off the screen, so the last fetch was the last one of the
+       display. The next is in the next frame, which starts at a time not
+       yet known, so look again at the next read */
     line = DISPLAY_HEIGHT - 1;
     slot = 123;
     fetch = bus_first_fetch + line * bus_line_length + slot;
@@ -171,7 +173,9 @@ void
 specplus3_bus_frame( libspectrum_dword length, libspectrum_dword now )
 {
   if( !specplus3_bus_active ) return;
+  bus_ending_stretched_frame = (long)length > bus_frame_length;
   specplus3_bus_sync( now );
+  bus_ending_stretched_frame = 0;
   bus_synced_through -= length;
   bus_next_fetch -= length;
   /* A frame lengthened or shortened by game speed: the next fetch was

@@ -331,7 +331,10 @@ floating_bus_test( void )
   for( offset = 0; offset < 8192; offset++ )
     RAM[ memory_current_screen ][ offset ] = offset % 0x100;
 
-  for( tstates = 0; tstates < ULA_CONTENTION_SIZE; tstates++ )
+  /* Fuse's own contention table size: Fuse Smooth's table is larger, for
+     frames lengthened by game speed, but the expected checksums cover
+     these first 80000 tstates */
+  for( tstates = 0; tstates < 80000; tstates++ )
     checksum += machine_current->unattached_port() * ( tstates + 1 );
 
   if( settings_current.late_timings ) {
@@ -1080,6 +1083,21 @@ retained_bus_test( void )
       BUS_CHECK( specplus3_unattached_port( 1 ) == 0xbf );
       tstates = length + first;
       specplus3_bus_frame( length, tstates ); tstates -= length;
+      BUS_CHECK( specplus3_unattached_port( 1 ) == 1 );
+
+      /* Fuse Smooth's game speed: a frame lengthened past its normal end
+         has the beam off the screen there, and a shortened frame ending in
+         the border mustn't skip the next frame's first fetch. */
+      specplus3_bus_invalidate(); tstates = 0; specplus3_bus_rebase();
+      tstates = length + length / 2;
+      specplus3_bus_frame( length + length / 2, tstates ); tstates = 0;
+      BUS_CHECK( specplus3_unattached_port( 1 ) == 0xbf );
+      tstates = first;
+      BUS_CHECK( specplus3_unattached_port( 1 ) == 1 );
+      specplus3_bus_invalidate(); tstates = 0; specplus3_bus_rebase();
+      tstates = length - 1000;
+      BUS_CHECK( specplus3_unattached_port( 1 ) == 0xbf );
+      specplus3_bus_frame( length - 1000, tstates ); tstates = first;
       BUS_CHECK( specplus3_unattached_port( 1 ) == 1 );
 
       /* Source switching itself is not a transfer. At the next fetch the

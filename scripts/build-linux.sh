@@ -64,9 +64,11 @@ make install
 
 echo "=== Fuse Smooth ($UI_NAME)"
 cd "$FUSE_SRC"
+# Regenerate the build system every time, not just in a fresh git clone: a
+# configure script left from an earlier version doesn't match a newer
+# configure.ac (Fuse 1.10.2 also needs ar-lib, which autogen.sh installs)
+./autogen.sh
 clean_tree
-# A fresh git clone has no configure script yet
-if [ ! -f configure ]; then ./autogen.sh; fi
 PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig" ./configure $UI_FLAGS | tee /tmp/fuse-configure-summary.txt
 
 # Stop if configure didn't pick what the release should use

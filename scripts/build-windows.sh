@@ -97,8 +97,14 @@ cd "$FUSE_SRC"
 ./autogen.sh
 clean_tree
 # libspectrum.h assumes a DLL on Windows unless LIBSPECTRUM_EXPORTS is set
+# Fuse 1.10.2 links through a libtool convenience library, and libtool
+# leaves the static-only libspectrum out of it, so the final link misses
+# -lspectrum. LIBS goes at the end of every link line: put libspectrum and
+# the libraries it needs there
+LIBSPECTRUM_STATIC_LIBS=$(pkg-config --static --libs libspectrum)
 ./configure --host=$HOST --prefix="$PREFIX" $UI_FLAGS \
-            CPPFLAGS=-DLIBSPECTRUM_EXPORTS | tee /tmp/fuse-configure-summary.txt
+            CPPFLAGS=-DLIBSPECTRUM_EXPORTS LIBS="$LIBSPECTRUM_STATIC_LIBS" \
+            | tee /tmp/fuse-configure-summary.txt
 
 # Stop if configure didn't pick what the release should use
 summary_check() {

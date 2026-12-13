@@ -95,14 +95,18 @@ jobs:
         run: |
           .github/scripts/in_config.sh "${{ inputs.verify_other }}"
 
+      - name: Build archive directly before generated headers exist
+        run: make -j$(nproc) libfuse.la
+
       - name: (8) Make
-        run: make
+        run: make -j$(nproc)
 
       - name: (9) Install
         run: sudo make install
 
       - name: (10) Run unit tests
         if: ${{ inputs.run_check }}
+        # Includes host integration fixtures, also in the fake-GLib/XML job.
         run: make check
 
       - name: Optimized FIFO concurrency tests

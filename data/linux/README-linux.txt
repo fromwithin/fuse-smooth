@@ -2,7 +2,7 @@ Fuse Smooth for Linux
 =====================
 
 This is a binary distribution of Fuse Smooth for 64-bit (x86-64) Linux:
-Fuse (the Free Unix Spectrum Emulator) 1.10.1 with game speed control,
+Fuse (the Free Unix Spectrum Emulator) 1.10.2 with game speed control,
 which can hold games to a steady frame rate and remove the slowdown many
 Spectrum games suffer when there's a lot happening on the screen. Set it
 with Options > Game Speed.

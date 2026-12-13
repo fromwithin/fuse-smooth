@@ -69,7 +69,13 @@ cd "$FUSE_SRC"
 # configure.ac (Fuse 1.10.2 also needs ar-lib, which autogen.sh installs)
 ./autogen.sh
 clean_tree
-PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig" ./configure $UI_FLAGS | tee /tmp/fuse-configure-summary.txt
+# Fuse 1.10.2 links through a libtool convenience library, and libtool
+# leaves the static-only libspectrum out of it, so the final link misses
+# -lspectrum. LIBS goes at the end of every link line: put libspectrum and
+# the libraries it needs there
+export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig"
+LIBSPECTRUM_STATIC_LIBS=$(pkg-config --static --libs libspectrum)
+./configure $UI_FLAGS LIBS="$LIBSPECTRUM_STATIC_LIBS" | tee /tmp/fuse-configure-summary.txt
 
 # Stop if configure didn't pick what the release should use
 summary_check() {

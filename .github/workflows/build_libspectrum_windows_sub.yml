@@ -86,7 +86,7 @@ jobs:
         working-directory: ${{ env.LIBSPECTRUM_DIR }}
         run: |
           export PATH="/opt/fuse/bin:$PATH"
-          make -j2
+          make -j$(nproc)
           make check
           make install-strip
 

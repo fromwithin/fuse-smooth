@@ -40,6 +40,7 @@
 #include "fuse-host-media.h"
 #include "fuse-host-settings.h"
 #include "display.h"
+#include "display_internal.h"
 #include "event.h"
 #include "machine.h"
 #include "memory_pages.h"
@@ -135,6 +136,9 @@ floatingbus_differential_unittest( void )
         for( offset = 0; offset < 0x4000; offset++ )
           RAM[page][offset] = reference_random( &seed );
       specplus3_bus_rebase();
+      /* The display tracks the beam through each frame; start it afresh,
+         as display_frame() does at every frame */
+      display_dirty_frame_begin();
       bus.cursor = tstates; bus.page = memory_current_screen; bus.value = 0xff;
       for( step = 0; step < 10000; step++ ) {
         random = reference_random( &seed );
@@ -144,6 +148,10 @@ floatingbus_differential_unittest( void )
           specplus3_bus_frame( length, tstates );
           bus.cursor -= length;
           tstates -= length;
+          /* Otherwise screen writes see the beam jump back to the top while
+             the display's critical region stays at the bottom, and copying
+             it then runs past the end of the screen */
+          display_dirty_frame_begin();
         }
         value = random >> 24;
         address = 0x4000 + ( ( random >> 8 ) & 0x3fff );

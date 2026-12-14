@@ -94,6 +94,7 @@ libfuse_la_SOURCES = display.c \
 	fuse-filesystem.c \
 	fuse-host.c \
 	fuse-operations.c \
+	gamespeed_pergame.c \
 	input.c \
 	input_refresh.c \
 	keyboard.c \
@@ -101,6 +102,7 @@ libfuse_la_SOURCES = display.c \
 	loader.c \
 	loader_detector.c \
 	loader_internals.h \
+	loop_detect.c \
 	unittests/loader.c \
 	machine.c \
 	memory_pages.c \
@@ -217,11 +219,13 @@ noinst_HEADERS = bitmap.h \
 	fuse-joystick.h \
 	fuse-engine.h \
 	fuse-legacy.h \
+	gamespeed_pergame.h \
 	input.h \
 	input_refresh.h \
 	keyboard.h \
 	keyboard_refresh.h \
 	loader.h \
+	loop_detect.h \
 	machine.h \
 	memory_pages.h \
 	mempool.h \
@@ -358,7 +362,7 @@ include z80/Makefile.am
 .PHONY: $(PHONY_TARGETS)
 
 if ENABLE_INTERNAL_TESTS
-check-local: $(LIFECYCLE_CHECK_TARGETS) $(INPUT_CHECK_TARGETS) check-widget-utf8 $(AUDIO_CHECK_TARGETS) fuse unittests/displaytest unittests/sdl2displaytest unittests/sdl2scalerstatetest unittests/sdl2joysticktest unittests/sdl2mousetest unittests/palcompositetest unittests/scalerexpandtest z80/coretest
+check-local: $(LIFECYCLE_CHECK_TARGETS) $(INPUT_CHECK_TARGETS) check-widget-utf8 $(AUDIO_CHECK_TARGETS) $(GAMESPEED_CHECK_TARGETS) fuse unittests/displaytest unittests/sdl2displaytest unittests/sdl2scalerstatetest unittests/sdl2joysticktest unittests/sdl2mousetest unittests/palcompositetest unittests/scalerexpandtest z80/coretest
 	@test -e $(top_builddir)/roms || ln -sf "$(abs_top_srcdir)/roms" $(top_builddir)/roms
 	FUSE_TEST_SRCDIR="$(abs_top_srcdir)" $(top_builddir)/fuse --unittests
 	$(top_builddir)/unittests/displaytest
@@ -374,6 +378,6 @@ endif
 	$(top_builddir)/z80/coretest $(srcdir)/z80/tests/tests.in > $(top_builddir)/z80/tests.actual
 	cmp $(top_builddir)/z80/tests.actual $(srcdir)/z80/tests/tests.expected
 else
-check-local: $(LIFECYCLE_CHECK_TARGETS) $(INPUT_CHECK_TARGETS) check-widget-utf8 $(AUDIO_CHECK_TARGETS)
+check-local: $(LIFECYCLE_CHECK_TARGETS) $(INPUT_CHECK_TARGETS) check-widget-utf8 $(AUDIO_CHECK_TARGETS) $(GAMESPEED_CHECK_TARGETS)
 	@echo "SKIP: internal unit tests are disabled in this build"
 endif

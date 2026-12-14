@@ -112,14 +112,7 @@ void spectrum_input_read( libspectrum_word port );
    not to speed them up */
 void spectrum_beeper_toggle( void );
 
-/* Per-game Game Speed settings (see spectrum.c) */
-void spectrum_gamespeed_fingerprint( const unsigned char *buffer,
-                                     size_t length, char *fingerprint );
-void spectrum_gamespeed_media( const char *fingerprint, const char *filename,
-                               int resets, int snapshot );
-void spectrum_gamespeed_tape_played( void );
-void spectrum_gamespeed_snapshot_saved( const unsigned char *buffer,
-                                        size_t length, const char *filename );
-void spectrum_gamespeed_config_write( int starting );
+/* Per-game Game Speed settings */
+#include "gamespeed_pergame.h"
 
 #endif			/* #ifndef FUSE_SPECTRUM_H */

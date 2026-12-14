@@ -1022,3 +1022,13 @@ else
 check-startup-unwind:
 	@echo "SKIP: startup unwind matrix requires a null-UI build"
 endif
+
+# Game speed's loop detector, replaying made-up CPU traces through it
+GAMESPEED_CHECK_TARGETS = check-loop-detect
+PHONY_TARGETS += $(GAMESPEED_CHECK_TARGETS)
+noinst_PROGRAMS += unittests/loopdetecttest
+unittests_loopdetecttest_SOURCES = unittests/loopdetecttest.c loop_detect.c
+unittests_loopdetecttest_CPPFLAGS = $(AM_CPPFLAGS)
+unittests_loopdetecttest_LDADD =
+check-loop-detect: unittests/loopdetecttest
+	$(top_builddir)/unittests/loopdetecttest

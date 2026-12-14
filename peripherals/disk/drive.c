@@ -35,6 +35,7 @@
 #include "fuse-engine.h"
 #include "options.h"
 #include "settings.h"
+#include "spectrum.h"
 #include "peripherals/disk/fdd.h"
 #include "ui/ui.h"
 #include "ui/uimedia.h"
@@ -353,8 +354,15 @@ drive_install( const disk_drive_info_t *drive, const utils_file *file,
   int error;
   const fdd_params_t *dt;
   const char *filename = file ? file->filename : NULL;
+  char fingerprint[ 17 ];
 
   if( filename ) {
+    /* Game Speed settings follow the game. Here, not where the file is
+       opened, so that a disk that had to wait for the old one to be saved
+       or for a merge to be decided, or that came from the host's own insert
+       call or the Media menu, gets them too. Before opening it, as that can
+       change the buffer */
+    spectrum_gamespeed_fingerprint( file->buffer, file->length, fingerprint );
     error = merge < 0 ?
             disk_open_loaded( &drive->fdd->disk, file, 0,
                               DISK_TRY_MERGE( drive->fdd->fdd_heads ) ) :
@@ -386,8 +394,13 @@ drive_install( const disk_drive_info_t *drive, const utils_file *file,
   ui_media_drive_update_menus( drive, UI_MEDIA_DRIVE_UPDATE_ALL );
 
   if( filename && autoload && drive->autoload_hook ) {
-    return drive->autoload_hook();
+    error = drive->autoload_hook();
+    if( error ) return error;
   }
+
+  /* Opened with automatic loading, the disk has reset the machine: a new
+     game */
+  if( filename ) spectrum_gamespeed_media( fingerprint, filename, autoload, 0 );
 
   return 0;
 }

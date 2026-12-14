@@ -25,6 +25,7 @@ libfuse_la_SOURCES += \
                 peripherals/if1.c \
                 peripherals/if2.c \
                 peripherals/joystick.c \
+                peripherals/joystick_auto.c \
                 peripherals/kempmouse.c \
                 peripherals/multiface.c \
                 peripherals/printer.c \
@@ -80,6 +81,7 @@ noinst_HEADERS += \
                   peripherals/if1.h \
                   peripherals/if2.h \
                   peripherals/joystick.h \
+                  peripherals/joystick_auto.h \
                   peripherals/kempmouse.h \
                   peripherals/multiface.h \
                   peripherals/printer.h \

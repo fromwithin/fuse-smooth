@@ -1032,3 +1032,12 @@ unittests_loopdetecttest_CPPFLAGS = $(AM_CPPFLAGS)
 unittests_loopdetecttest_LDADD =
 check-loop-detect: unittests/loopdetecttest
 	$(top_builddir)/unittests/loopdetecttest
+
+# The joystick detector (auto joystick type), replaying made-up port reads
+GAMESPEED_CHECK_TARGETS += check-input-detect
+noinst_PROGRAMS += unittests/inputdetecttest
+unittests_inputdetecttest_SOURCES = unittests/inputdetecttest.c input_detect.c
+unittests_inputdetecttest_CPPFLAGS = $(AM_CPPFLAGS)
+unittests_inputdetecttest_LDADD =
+check-input-detect: unittests/inputdetecttest
+	$(top_builddir)/unittests/inputdetecttest

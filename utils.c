@@ -151,23 +151,18 @@ open_loaded_file( utils_file *file, int autoload, libspectrum_id_t *type_ptr,
   }
 #endif
 
-  /* Game Speed settings follow the game: fingerprint the file before
-     loading it (loading a disk can change the buffer) */
+  /* Game Speed settings follow the game. Tapes and disks are seen to where
+     they're installed (tape_install_buffer(), drive_install()), as their
+     installs can wait on a decision or come from the host's own insert
+     calls; snapshots and cartridges here */
   {
     char fingerprint[ 17 ];
-    int game = 1, resets = autoload, snapshot = 0;
+    int game = 1, snapshot = 0;
 
     switch( file->file_class ) {
-    case LIBSPECTRUM_CLASS_SNAPSHOT: resets = 1; snapshot = 1; break;
+    case LIBSPECTRUM_CLASS_SNAPSHOT: snapshot = 1; break;
     case LIBSPECTRUM_CLASS_CARTRIDGE_IF2:
-    case LIBSPECTRUM_CLASS_CARTRIDGE_TIMEX: resets = 1; break;
-    case LIBSPECTRUM_CLASS_TAPE:
-    case LIBSPECTRUM_CLASS_DISK_PLUS3:
-    case LIBSPECTRUM_CLASS_DISK_DIDAKTIK:
-    case LIBSPECTRUM_CLASS_DISK_PLUSD:
-    case LIBSPECTRUM_CLASS_DISK_OPUS:
-    case LIBSPECTRUM_CLASS_DISK_TRDOS:
-    case LIBSPECTRUM_CLASS_DISK_GENERIC: break;
+    case LIBSPECTRUM_CLASS_CARTRIDGE_TIMEX: break;
     default: game = 0; break;
     }
 
@@ -181,9 +176,9 @@ open_loaded_file( utils_file *file, int autoload, libspectrum_id_t *type_ptr,
                                       fingerprint );
       error = open_loaded_file_by_class( file, autoload, type_ptr, request );
       /* Not when the open is waiting on a decision (only the host API's
-         opens can, not the UIs') */
+         opens can, not the UIs'): the snapshot sees to it once restored */
       if( !error && !( request && request->id ) )
-        spectrum_gamespeed_media( fingerprint, filename, resets, snapshot );
+        spectrum_gamespeed_media( fingerprint, filename, 1, snapshot );
       return error;
     }
   }

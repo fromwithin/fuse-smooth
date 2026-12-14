@@ -154,6 +154,7 @@ snapshot_copy_from( libspectrum_snap *snap )
 static struct {
   libspectrum_snap *snap;
   char *filename;
+  char fingerprint[ 17 ];               /* for per-game Game Speed settings */
   size_t index;
   enum { SNAPSHOT_FILE, SNAPSHOT_RZX_EMBEDDED, SNAPSHOT_RZX_EXTERNAL,
          SNAPSHOT_RZX_RECORDING, SNAPSHOT_RZX_ROLLBACK } source;
@@ -305,6 +306,8 @@ snapshot_request_open( const libspectrum_file *file,
     error = snapshot_stage_restore( request );
     if( request->id ) {
       pending_snapshot.filename = utils_safe_strdup( file->filename );
+      spectrum_gamespeed_fingerprint( file->buffer, file->length,
+                                      pending_snapshot.fingerprint );
       return 0;
     }
   }
@@ -353,8 +356,13 @@ fuse_host_answer_snapshot_joystick( fuse_media_decision_id id,
         error = rzx_finish_requested_recording( error );
       else if( pending_snapshot.source == SNAPSHOT_RZX_ROLLBACK )
         error = rzx_finish_rollback( error );
-      else
+      else {
         pokemem_find_pokfile( pending_snapshot.filename );
+        /* The Game Speed settings that utils_open_file() left to us */
+        if( !error )
+          spectrum_gamespeed_media( pending_snapshot.fingerprint,
+                                    pending_snapshot.filename, 1, 1 );
+      }
       snapshot_cancel_pending();
     }
     if( !next->id ) display_refresh_all();

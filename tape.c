@@ -201,22 +201,15 @@ tape_register_startup( void )
 int
 tape_open( const char *filename, int autoload )
 {
-  char fingerprint[ 17 ];
   utils_file file;
   int error;
 
   error = utils_read_file( filename, &file );
-  if( !error ) {
-    spectrum_gamespeed_fingerprint( file.buffer, file.length, fingerprint );
+  if( !error )
     error = tape_read_buffer( file.buffer, file.length, LIBSPECTRUM_ID_UNKNOWN,
                               filename, autoload );
-  }
   utils_close_file( &file );
-  if( error ) return error;
-
-  spectrum_gamespeed_media( fingerprint, filename, autoload, 0 );
-
-  return 0;
+  return error;
 }
 
 /* Decode after the outgoing tape has been handled. */
@@ -224,7 +217,14 @@ static int
 tape_install_buffer( unsigned char *buffer, size_t length, libspectrum_id_t type,
                      const char *filename, int autoload )
 {
+  char fingerprint[ 17 ];
   int error;
+
+  /* Game Speed settings follow the game. Here, not where the file is
+     opened, so that a tape that had to wait for the old one to be saved
+     or discarded, or that came from the host's own insert call, gets them
+     too */
+  spectrum_gamespeed_fingerprint( buffer, length, fingerprint );
 
   tape_invalidate_eject_request();
   error = libspectrum_tape_read( tape, buffer, length, type, filename );
@@ -242,6 +242,10 @@ tape_install_buffer( unsigned char *buffer, size_t length, libspectrum_id_t type
     error = tape_autoload( machine_current->machine );
     if( error ) return error;
   }
+
+  /* Opened with automatic loading, the tape has reset the machine: a new
+     game */
+  spectrum_gamespeed_media( fingerprint, filename, autoload, 0 );
 
   return 0;
 }

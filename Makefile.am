@@ -102,6 +102,7 @@ libfuse_la_SOURCES = display.c \
 	loader.c \
 	loader_detector.c \
 	loader_internals.h \
+	input_detect.c \
 	loop_detect.c \
 	unittests/loader.c \
 	machine.c \
@@ -225,6 +226,7 @@ noinst_HEADERS = bitmap.h \
 	keyboard.h \
 	keyboard_refresh.h \
 	loader.h \
+	input_detect.h \
 	loop_detect.h \
 	machine.h \
 	memory_pages.h \

@@ -34,6 +34,8 @@
 #include "fuse.h"
 #include "periph.h"
 #include "peripherals/if1.h"
+#include "peripherals/joystick.h"
+#include "peripherals/joystick_auto.h"
 #include "peripherals/disk/disciple.h"
 #include "peripherals/multiface.h"
 #include "peripherals/ula.h"
@@ -282,6 +284,7 @@ readport( libspectrum_word port )
   b = readport_internal( port );
 
   if( spectrum_loop_detect_active ) spectrum_input_read( port );
+  if( joystick_auto_active ) joystick_auto_read( port );
 
   /* Very ugly to put this here, but unless anything else needs this
      "writeback" mechanism, no point producing a general framework */
@@ -489,7 +492,17 @@ periph_disable_optional( void )
 int
 periph_update( void )
 {
-  int needs_hard_reset = 0;
+  int needs_hard_reset = 0, which;
+
+  /* The Auto joystick type setting: joysticks 1 and 2 on auto, and the
+     keyboard joystick if it's in use (with its type None, its keys type
+     their own letters, and auto mustn't take them over). Before the
+     peripherals, as it may switch the Kempston interface on */
+  for( which = 0; which <= JOYSTICK_KEYBOARD; which++ )
+    joystick_auto_set( which, settings_current.joystick_auto &&
+                       ( which != JOYSTICK_KEYBOARD ||
+                         settings_current.joystick_keyboard_output !=
+                           JOYSTICK_TYPE_NONE ) );
 
   if( ui_mouse_present ) {
     if( settings_current.kempston_mouse ) {

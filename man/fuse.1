@@ -238,6 +238,14 @@ on exit. The same as the General Options dialog's
 option.
 .RE
 .PP
+.B \-\-auto\-joystick
+.RS
+Give joysticks 1 and 2, and the keyboard joystick if it's in use, the type
+of joystick the game reads. Same as the General Peripherals Options dialog's
+.I "Auto joystick type"
+option.
+.RE
+.PP
 .B \-\-auto\-load
 .RS
 Specify whether tape and disk files should be automatically loaded
@@ -2915,6 +2923,35 @@ Kempston joystick in a game, this option must be enabled, and you must
 also select a Kempston joystick the
 .I "Options, Joysticks"
 menu.
+.RE
+.PP
+.I "Auto joystick type"
+.RS
+If this option is selected, Fuse watches which joystick the game reads,
+and changes joystick 1, and the keyboard joystick if its type isn't
+.IR None ,
+to that type (Kempston,
+Sinclair\ 1, Sinclair\ 2, Cursor, or Fuller when the Fuller Box is
+connected), switching the Kempston interface on if it's needed. Joystick
+2 only changes for a game that reads two Sinclair joysticks, which it
+sets to Sinclair\ 2. Until the game shows which it reads, they're Kempston
+joysticks. Only the type changes: the keys and buttons set in the
+.I "Options, Joysticks"
+dialogs stay as they are.
+.PP
+It goes by what the game reads steadily, a second or two at a time, so
+choose the joystick in the game's menu as usual and the type follows once
+the game is running. It can't tell when a game scans the whole keyboard
+(redefinable keys), or reads keys
+.IR 1 \(en 5
+and
+.IR 6 \(en 0
+in a way it can't follow; the joysticks then stay as they are. The types
+it chooses are the ones shown in the
+.I "Options, Joysticks"
+dialogs. Setting the environment variable
+.B FUSE_INPUT_TRACE
+to a file name logs what it sees each second.
 .RE
 .PP
 .I "Kempston mouse"

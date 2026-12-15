@@ -494,11 +494,15 @@ periph_update( void )
 {
   int needs_hard_reset = 0, which;
 
-  /* The Auto joystick type setting: joysticks 1 and 2 and the keyboard
-     joystick on auto. Before the peripherals, as it may switch the Kempston
-     interface on */
+  /* The Auto joystick type setting: joysticks 1 and 2 on auto, and the
+     keyboard joystick if it's in use (with its type None, its keys type
+     their own letters, and auto mustn't take them over). Before the
+     peripherals, as it may switch the Kempston interface on */
   for( which = 0; which <= JOYSTICK_KEYBOARD; which++ )
-    joystick_auto_set( which, settings_current.joystick_auto );
+    joystick_auto_set( which, settings_current.joystick_auto &&
+                       ( which != JOYSTICK_KEYBOARD ||
+                         settings_current.joystick_keyboard_output !=
+                           JOYSTICK_TYPE_NONE ) );
 
   if( ui_mouse_present ) {
     if( settings_current.kempston_mouse ) {

@@ -240,8 +240,8 @@ option.
 .PP
 .B \-\-auto\-joystick
 .RS
-Give joysticks 1 and 2 and the keyboard joystick the type of joystick the
-game reads. Same as the General Peripherals Options dialog's
+Give joysticks 1 and 2, and the keyboard joystick if it's in use, the type
+of joystick the game reads. Same as the General Peripherals Options dialog's
 .I "Auto joystick type"
 option.
 .RE
@@ -2928,12 +2928,16 @@ menu.
 .I "Auto joystick type"
 .RS
 If this option is selected, Fuse watches which joystick the game reads,
-and changes joystick 1 and the keyboard joystick to that type (Kempston,
+and changes joystick 1, and the keyboard joystick if its type isn't
+.IR None ,
+to that type (Kempston,
 Sinclair\ 1, Sinclair\ 2, Cursor, or Fuller when the Fuller Box is
 connected), switching the Kempston interface on if it's needed. Joystick
 2 only changes for a game that reads two Sinclair joysticks, which it
-sets to Sinclair\ 2. Until the game shows which it reads, joystick 1 and
-the keyboard joystick are Kempston joysticks.
+sets to Sinclair\ 2. Until the game shows which it reads, they're Kempston
+joysticks. Only the type changes: the keys and buttons set in the
+.I "Options, Joysticks"
+dialogs stay as they are.
 .PP
 It goes by what the game reads steadily, a second or two at a time, so
 choose the joystick in the game's menu as usual and the type follows once
